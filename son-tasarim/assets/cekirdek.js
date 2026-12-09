@@ -138,6 +138,20 @@
     if (ustDugme) ustDugme.addEventListener('click', function () { d.click(); });
   });
 
+  /* Sunum düğmeleri açılır kapanır (.sunum-kap): düğmeye tıklayınca açılır; dışarı tıklayınca, Esc'te ya da kaydırınca kapanır */
+  $$('.sunum-kap').forEach(function (kap) {
+    var dugme = $('.sunum-dugme', kap);
+    var sunumKapat = function () { kap.classList.remove('acik'); dugme.setAttribute('aria-expanded', 'false'); };
+    dugme.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var acik = kap.classList.toggle('acik');
+      dugme.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (ev) { if (!kap.contains(ev.target)) sunumKapat(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') sunumKapat(); });
+    window.addEventListener('scroll', function () { if (kap.classList.contains('acik') && window.scrollY > 120) sunumKapat(); }, { passive: true });
+  });
+
   /* R9 · Site içi arama: [data-arama-ac] pencereyi açar; veri (assets/arama.js → window.KROM_ARAMA) ilk açılışta yüklenir.
      Eşleşme: tüm kelimeler geçmeli; Türkçe harfler sadeleştirilir (ı→i, ş→s…); başlıkta geçen öne çıkar. */
   var arama = $('#arama-pencere');
