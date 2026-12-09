@@ -138,6 +138,62 @@
     if (ustDugme) ustDugme.addEventListener('click', function () { d.click(); });
   });
 
+  /* R9 · Site içi arama: [data-arama-ac] pencereyi açar; veri (assets/arama.js → window.KROM_ARAMA) ilk açılışta yüklenir.
+     Eşleşme: tüm kelimeler geçmeli; Türkçe harfler sadeleştirilir (ı→i, ş→s…); başlıkta geçen öne çıkar. */
+  var arama = $('#arama-pencere');
+  if (arama) {
+    var girdi = $('[data-arama-girdi]', arama), sonuc = $('[data-arama-sonuc]', arama), durum = $('[data-arama-durum]', arama);
+    var GRUP = [['urun', 'Ürünler'], ['grup', 'Ürün grupları'], ['sektor', 'Sektörler'], ['proje', 'Projeler ve duyurular'], ['dosya', 'Kataloglar ve şartnameler'], ['sayfa', 'Sayfalar']];
+    var sade = function (t) { return (t || '').toLocaleLowerCase('tr').replace(/[ıİ]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âà]/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u'); };
+    var kacir = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var yuklendi = false, yukleniyor = false;
+    var yukle = function () {
+      if (yuklendi || yukleniyor) return;
+      yukleniyor = true;
+      var sc = document.createElement('script');
+      sc.src = arama.dataset.aramaVeri;
+      sc.onload = function () { yuklendi = true; ara(); };
+      sc.onerror = function () { durum.textContent = 'Arama verisi yüklenemedi; sayfayı yenileyip tekrar deneyin.'; };
+      document.head.appendChild(sc);
+    };
+    var ara = function () {
+      var q = sade(girdi.value.trim());
+      if (q.length < 2) { sonuc.innerHTML = ''; durum.textContent = 'En az 2 harf yazın. Ürünler, ürün grupları, sektörler, projeler, duyurular, kataloglar ve sayfalarda arar.'; return; }
+      if (!yuklendi) { durum.textContent = 'Yükleniyor…'; yukle(); return; }
+      var kelimeler = q.split(/\s+/), toplam = 0, html = '';
+      var bulunan = window.KROM_ARAMA.filter(function (o) { return kelimeler.every(function (k) { return o.m.indexOf(k) >= 0; }); });
+      bulunan.forEach(function (o) { o._p = kelimeler.every(function (k) { return sade(o.b).indexOf(k) >= 0; }) ? 0 : 1; });
+      GRUP.forEach(function (g) {
+        var liste = bulunan.filter(function (o) { return o.t === g[0]; }).sort(function (a, b) { return a._p - b._p; });
+        if (!liste.length) return;
+        toplam += liste.length;
+        html += '<section><p class="kucuk-baslik text-primary-fixed-dim mb-3">' + g[1] + '</p><ul class="grid sm:grid-cols-2 gap-x-6">' +
+          liste.slice(0, 8).map(function (o) {
+            return '<li><a href="' + o.u + '"' + (o.d ? ' target="_blank" rel="noopener"' : '') + ' class="flex items-center gap-4 py-3 border-b border-white/10 hover:bg-white/5 group">' +
+              (o.k ? '<img src="' + o.k + '" alt="" loading="lazy" class="w-14 h-14 object-cover shrink-0 bg-white/10">' : '<span class="w-14 h-14 shrink-0 bg-white/10"></span>') +
+              '<span class="min-w-0"><span class="block font-semibold leading-snug group-hover:text-primary-fixed-dim line-clamp-2">' + kacir(o.b) + '</span>' +
+              (o.a ? '<span class="block text-xs text-white/55 mt-0.5 line-clamp-1">' + kacir(o.a) + '</span>' : '') + '</span></a></li>';
+          }).join('') + '</ul>' + (liste.length > 8 ? '<p class="mt-2 text-xs text-white/45">' + (liste.length - 8) + ' sonuç daha; aramayı daraltın.</p>' : '') + '</section>';
+      });
+      sonuc.innerHTML = html;
+      durum.textContent = toplam ? toplam + ' sonuç' : 'Sonuç bulunamadı. Başka bir kelime deneyin.';
+    };
+    // adlar aramaAc/aramaKapat: aynı kapsamdaki lightbox'ın "var kapat"ı (function kapsamı) bunları ezmesin
+    var aramaAc = function () {
+      arama.classList.remove('hidden'); document.documentElement.style.overflow = 'hidden';
+      yukle(); setTimeout(function () { girdi.focus(); }, 30);
+    };
+    var aramaKapat = function () { arama.classList.add('hidden'); document.documentElement.style.overflow = ''; };
+    $$('[data-arama-ac]').forEach(function (b) { b.addEventListener('click', aramaAc); });
+    $('[data-arama-kapat]', arama).addEventListener('click', aramaKapat);
+    arama.addEventListener('click', function (ev) { if (ev.target === arama) aramaKapat(); });
+    girdi.addEventListener('input', ara);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !arama.classList.contains('hidden')) aramaKapat();
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); aramaAc(); }
+    });
+  }
+
   /* Lightbox: [data-galeri] içindeki a[data-buyuk] */
   var kutu = $('#isik-kutu');
   if (kutu) {

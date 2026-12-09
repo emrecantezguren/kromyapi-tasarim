@@ -60,8 +60,9 @@ details[open] > summary .ac-ok { transform: rotate(180deg); }
 .serit.ters { animation-direction: reverse; animation-duration: 70s; }
 .serit-kutu:hover .serit { animation-play-state: paused; }
 @keyframes serit { to { transform: translateX(-50%); } }
-.logo-kutu img { filter: grayscale(1); opacity: .75; transition: filter .3s, opacity .3s; }
-.logo-kutu:hover img { filter: none; opacity: 1; }
+/* R6 · Referans ve marka logoları orijinal renkleriyle (önceden gri ve %75 saydamdı) */
+.logo-kutu img { transition: transform .3s ease; }
+.logo-kutu:hover img { transform: scale(1.04); }
 
 /* Gövde metni (kaynak HTML) */
 .metin p { margin: 0 0 1em; line-height: 1.75; }
