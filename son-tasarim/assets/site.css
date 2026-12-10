@@ -184,3 +184,5 @@
    de alt çizgi ve "İNCELE" yandaki kartlarla aynı hizada. Sarmalayıcı yalnız görünürken esnek kutu (arama .hidden ile gizler). */
 [data-urun-metin]:not(.hidden) { display: flex; }
 [data-urun-metin] > .kart { flex: 1 1 auto; min-width: 0; }
+/* R31 · Ana sayfa "Sahadan": sağ listedeki ilk duyurunun üst boşluğu yok; küçük fotoğraf soldaki büyük fotoğrafla aynı hizada başlar */
+.duyuru-kaydir > :first-child > .dergi-kart { padding-top: 0; }
