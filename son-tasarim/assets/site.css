@@ -180,3 +180,7 @@
   .grup-izgara > .grup-kart > .grup-govde > * { align-self: start; }
   .grup-izgara > .grup-kart > .grup-govde > span { margin-top: 0; }
 }
+/* R27b · Ürün kartları (grup / alt grup sayfaları, ürün araması): aynı sıradaki kartlar eşit boyda; açıklaması olmayan ürünlerde
+   de alt çizgi ve "İNCELE" yandaki kartlarla aynı hizada. Sarmalayıcı yalnız görünürken esnek kutu (arama .hidden ile gizler). */
+[data-urun-metin]:not(.hidden) { display: flex; }
+[data-urun-metin] > .kart { flex: 1 1 auto; min-width: 0; }

@@ -290,16 +290,11 @@
     });
   });
 
-  /* Yüzen iletişim düğmeleri: ilk ekranda ve footer görünürken çekilir (hero ve footer bağlantılarını örtmesin) */
+  /* Yüzen iletişim düğmeleri (sol alt telefon + WhatsApp): R28 · sayfa açılışından itibaren hep görünür; yalnız footer
+     ekrana girince çekilir (footer bağlantılarını örtmesin). Önceden ilk ekranda da gizliydi. */
   var yuzen = $('#yuzen'), altBilgi = $('footer');
-  if (yuzen) {
-    var footerGorunur = false;
-    var yuzenGuncelle = function () { yuzen.classList.toggle('yuzen-gizli', footerGorunur || window.scrollY < window.innerHeight * 0.6); };
-    if (altBilgi && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (g) { footerGorunur = g[0].isIntersecting; yuzenGuncelle(); }).observe(altBilgi);
-    }
-    window.addEventListener('scroll', yuzenGuncelle, { passive: true });
-    yuzenGuncelle();
+  if (yuzen && altBilgi && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (g) { yuzen.classList.toggle('yuzen-gizli', g[0].isIntersecting); }).observe(altBilgi);
   }
 
   /* Çerez bildirimi */
