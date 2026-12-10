@@ -169,3 +169,14 @@
 .sunum-ok { transition: transform .2s ease; }
 .sunum-kap.acik .sunum-ok { transform: rotate(180deg); }
 .sunum-kap.acik .sunum-dugme { background: var(--kirmizi); color: #fff; }
+
+/* R27 · Grup kartları (ana sayfa "Hizmet ve Ürünler" + Hizmet & Ürünler sayfası): aynı sıradaki kartlarda başlık, "Öne çıkan
+   alan", ürün listesi ve "Grubu incele" satırları hizalı. Kart, ızgaranın satırlarını paylaşır (subgrid): başlık 1, 2 ya da
+   3 satır olsa da alttaki satırlar yan kartlarla aynı çizgide başlar. Desteklemeyen eski tarayıcıda önceki görünüm kalır. */
+@supports (grid-template-rows: subgrid) {
+  .grup-izgara > .grup-kart { display: grid; grid-row: span 6; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .grup-izgara > .grup-kart > .grup-govde { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .grup-izgara > .grup-kart > *, .grup-izgara > .grup-kart > .grup-govde > * { min-width: 0; }
+  .grup-izgara > .grup-kart > .grup-govde > * { align-self: start; }
+  .grup-izgara > .grup-kart > .grup-govde > span { margin-top: 0; }
+}
