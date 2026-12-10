@@ -129,9 +129,20 @@
 /* ============================================================ Revize 9 Aralık 2026 */
 /* R1 · Teklif İste: Krom Yapı'nın eski sitesindeki "Teklif İsteyin" düğmesinin turuncu→kırmızı degradesi (#FE9903 → #E30613);
    şeritteki WhatsApp hapıyla aynı biçim ve genişlik, tam altında (ikisi de en sağda) */
-.teklif-degrade { background-image: linear-gradient(90deg, #FE9903 0%, #FD5D03 48%, #E30613 100%); color: #fff;
-  box-shadow: 0 10px 22px -12px rgba(227, 6, 19, .75); transition: filter .2s ease, box-shadow .2s ease; }
-.teklif-degrade:hover { filter: brightness(1.07) saturate(1.05); box-shadow: 0 12px 26px -10px rgba(227, 6, 19, .85); }
+/* R17 · daha parlak ve dikkat çekici: canlı sarı-turuncu → kırmızı, turuncu ışıltılı gölge, birkaç saniyede bir geçen parıltı */
+.teklif-degrade { position: relative; overflow: hidden; isolation: isolate; color: #fff;
+  background-image: linear-gradient(90deg, #FFB000 0%, #FF7A00 40%, #FF3D00 70%, #E8101C 100%);
+  box-shadow: 0 10px 26px -10px rgba(255, 98, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .35);
+  text-shadow: 0 1px 1px rgba(150, 30, 0, .35); transition: filter .2s ease, box-shadow .2s ease, transform .2s ease; }
+.teklif-degrade:hover { filter: brightness(1.08) saturate(1.1); transform: translateY(-1px);
+  box-shadow: 0 14px 30px -10px rgba(255, 98, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .4); }
+/* parıltı düğmenin içinde kalır (arka plan kayar), dışarı taşmaz */
+.teklif-degrade::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%; background-position: 200% 0;
+  animation: teklif-parilti 4.5s ease-in-out infinite; }
+@keyframes teklif-parilti { 0%, 72% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .teklif-degrade::after { animation: none; display: none; } }
 @media (min-width: 768px) { .ust-hap { width: 9.5rem; } }
 @media (min-width: 1280px) { .ust-hap { width: 10.5rem; } }
 /* R2 · Yüzen düğmeler: WhatsApp ve telefon sol altta alt alta, köşeden biraz içeride; telefon dikkat çeken kırmızı, ikisi de yuvarlak */
